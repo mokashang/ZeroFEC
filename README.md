@@ -66,12 +66,44 @@ corrected_claim = zerofec.correct(sample)
 ```
 The `corrected_claim` dictionary now contains a key `final_answer`, which is the final correction, as well as all intermediate outputs that provide interpretability. 
 
-Batch processing is supported via: 
+Batch processing is supported via:
 
 ```python
 zerofec.batch_correct(samples)
 ```
 where `samples` is a list of dictionary.
+
+### Confidence Analysis
+
+To gain deeper insights into the correction process and understand the model's confidence, use the `analyze_confidence` method:
+
+```python
+# After running correction
+corrected_claim = zerofec.correct(sample)
+
+# Analyze the confidence of the correction
+confidence_analysis = zerofec.analyze_confidence(corrected_claim)
+
+print(f"Confidence Level: {confidence_analysis['confidence_level']}")
+print(f"Entailment Score: {confidence_analysis['final_entailment_score']:.3f}")
+print(f"ROUGE Score: {confidence_analysis['final_rouge_score']:.3f}")
+print(f"Combined Score: {confidence_analysis['final_combined_score']:.3f}")
+
+# Check for warnings
+if confidence_analysis['warnings']:
+    print("Warnings:", confidence_analysis['warnings'])
+
+# View all candidate corrections ranked by score
+for candidate in confidence_analysis['all_candidates'][:3]:  # Top 3
+    print(f"{candidate['rank']}. {candidate['correction']} (score: {candidate['combined_score']:.3f})")
+```
+
+The `analyze_confidence` function provides:
+- **Confidence level**: 'high' (≥0.8), 'medium' (0.5-0.8), or 'low' (<0.5) based on entailment score
+- **Score breakdown**: Entailment, ROUGE, and combined scores for the selected correction
+- **All candidates**: Ranked list of all correction candidates with their scores
+- **Warnings**: Potential issues like low confidence, significant changes, or model uncertainty
+- **Statistics**: Aggregated metrics across all candidates
 
 For additional information about `model_args`, please refer to `main.py`.
 
